@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // @ts-check
 // The test files a change reaches, one per line: CI's test step on a pull request and on a push runs only these
-// (docs/SYSTEMIC.md §2). The change is what `git diff` finds between the base commit given as the first argument and
-// HEAD, mapped by RULES. Every test file runs when a path no rule names changed, when a test file a rule names is
-// missing, with no base (the weekly run, a manual one) and when git cannot diff against the base — the last three said
-// on stderr. Documentation and the lint configuration reach none: CI's lint step checks them.
+// (docs/SYSTEMIC.md §2). The change is what `git diff <base> HEAD` finds — the base commit given as the first argument
+// (a pull request's base: HEAD is its merge commit; a push's previous head) —, mapped by RULES. Every test file runs
+// when a path no rule names changed, and — each said on stderr — when a test file a rule names is missing, with no base
+// (the weekly run, a manual one) and when git cannot diff against the base. Documentation and the lint configuration
+// reach none: CI's lint step checks them.
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -28,12 +29,10 @@ const RULES = [
   [/^server\.json$|^\.github\/(dependabot\.yml|workflows\/(release|mcp-registry)\.yml)$/, []],
 ];
 
-/** @returns {string[]} every test file, `test/` searched through */
-function everyTest() {
-  return readdirSync(join(ROOT, "test"), { recursive: true, encoding: "utf8" })
-    .map((name) => `test/${name}`)
-    .filter((path) => TEST_FILE.test(path));
-}
+/** every test file, `test/` searched through */
+const EVERY = readdirSync(join(ROOT, "test"), { recursive: true, encoding: "utf8" })
+  .map((name) => `test/${name}`)
+  .filter((path) => TEST_FILE.test(path));
 
 /** @param {string} file a path from the repository root */
 const present = (file) => existsSync(join(ROOT, file));
@@ -45,12 +44,12 @@ const present = (file) => existsSync(join(ROOT, file));
 function reach(path) {
   if (TEST_FILE.test(path)) return present(path) ? [path] : []; // a deleted test file reaches nothing
   const found = RULES.find(([pattern]) => pattern.test(path))?.[1] ?? "every";
-  if (found === "every") return everyTest();
-  if (found === "server") return everyTest().filter((file) => file !== SUPPORTS && file !== ADDRESSES);
+  if (found === "every") return EVERY;
+  if (found === "server") return EVERY.filter((file) => file !== SUPPORTS && file !== ADDRESSES);
   const missing = found.filter((file) => !present(file));
   if (missing.length === 0) return found;
   process.stderr.write(`reached-tests: ${missing.join(", ")} is missing (the rule for ${path}): every test runs\n`);
-  return everyTest();
+  return EVERY;
 }
 
 /**
@@ -58,12 +57,15 @@ function reach(path) {
  * @returns {string[] | null} the changed paths; null when there is no base or git cannot diff against it
  */
 function changedPaths(base) {
-  if (base === "") return null;
-  const diff = spawnSync("git", ["diff", "--name-only", "--no-renames", `${base}...HEAD`, "--"], {
+  if (base === "") {
+    process.stderr.write("reached-tests: no base: every test runs\n");
+    return null;
+  }
+  const diff = spawnSync("git", ["diff", "-z", "--name-only", "--no-renames", base, "HEAD", "--"], {
     cwd: ROOT,
     encoding: "utf8",
   });
-  if (diff.status === 0) return diff.stdout.split("\n").filter((line) => line !== "");
+  if (diff.status === 0) return diff.stdout.split("\0").filter((path) => path !== "");
   const why = diff.error?.message ?? diff.stderr.trim();
   process.stderr.write(`reached-tests: git cannot diff against ${base} (${why}): every test runs\n`);
   return null;
@@ -75,5 +77,5 @@ if (base.startsWith("-")) {
   process.exit(2);
 }
 const paths = changedPaths(base);
-const files = paths === null ? everyTest() : paths.flatMap(reach);
+const files = paths === null ? EVERY : paths.flatMap(reach);
 for (const file of [...new Set(files)].sort()) process.stdout.write(`${file}\n`);
