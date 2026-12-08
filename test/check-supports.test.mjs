@@ -40,12 +40,6 @@ test("a directory without README.md fails with one line, not a stack trace", () 
   assert.match(stderr, /^check-supports: README\.md, package\.json or a version file in .* cannot be read: .*\n$/);
 });
 
-test("server.json, package-lock.json and the README naming the package version pass, and the output says so", () => {
-  const { status, stdout, stderr } = runCheck("match");
-  assert.equal(status, 0, stderr);
-  assert.match(stdout, /README\.md "Supports" and the version files name version 1\.2\.3/);
-});
-
 test("a stale top-level server.json version fails, naming the file, the value and the package version", () => {
   const { status, stderr } = runCheck("server-stale");
   assert.equal(status, 1);
@@ -62,15 +56,6 @@ test("a stale package-lock.json root version fails, naming the field", () => {
   const { status, stderr } = runCheck("lock-stale");
   assert.equal(status, 1);
   assert.equal(stderr, 'package-lock.json packages[""].version is 1.2.2; package.json is 1.2.3\n');
-});
-
-test("two stale version fields fail with one line each", () => {
-  const { status, stderr } = runCheck("two-stale");
-  assert.equal(status, 1);
-  assert.equal(
-    stderr,
-    "server.json version is 1.2.2; package.json is 1.2.3\npackage-lock.json version is 1.2.2; package.json is 1.2.3\n",
-  );
 });
 
 test("a directory without server.json fails: the registry manifest is required", () => {

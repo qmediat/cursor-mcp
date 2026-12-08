@@ -1,0 +1,4 @@
+{"type":"system","subtype":"init","apiKeySource":"login","cwd":"/w","session_id":"s-1","model":"Composer 2.5","permissionMode":"default"}
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"follow-up"}]},"session_id":"s-1"}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Both files compile."}]},"session_id":"s-1"}
+{"type":"result","subtype":"success","is_error":false,"duration_ms":812,"duration_api_ms":700,"result":"Both files compile.","session_id":"s-1","request_id":"r-10"}
