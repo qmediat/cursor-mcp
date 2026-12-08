@@ -27,7 +27,8 @@ so CI's lint step checks it. Excluded (`.prettierignore`): the vendored presets 
 | layer | file |
 |---|---|
 | module | `src/cursor-argv.ts` |
-| test | `test/args.test.mjs` |
+| golden scenario | `test/golden.test.mjs` |
+| verdict test | `test/args.test.mjs` |
 | test helper | `test/support/fake-agent.mjs` (the fake `cursor-agent` every suite that runs one uses) |
 
 **Rule 2 — the baselines at adoption.** `eslint-suppressions.json`: 9 violations in 5 files (5 over the complexity of
@@ -43,3 +44,33 @@ last): the ratchet holds it after adoption, and the adoption PR names its counts
 **Enforcement.** The CI job runs `npm run lint` (`npm run format:check` first) on every Node of its matrix. Named
 exclusions: the release job does not lint (the tag's tree was linted on its pull request and on `main`); the root
 configuration files are outside jscpd's pattern (no logic to repeat).
+
+## §2 — Tests: one golden scenario contains the rest; CI runs what a change reaches (2026-12-08)
+
+**Rule 1 — what a test is.** The golden scenario (`test/golden.test.mjs`) starts the server as a client does
+(`node dist/index.js` over stdio), calls every tool against a fake `cursor-agent` that replays recorded CLI output
+(`test/golden/cli/<name>.out|.err|.exit`: real bytes of the CLI where one could be recorded; the agent streams are the
+suite's stand-in for a live account, in Cursor's documented event shapes) and compares the whole transcript — every
+response, every notification, the argv of every CLI call — with the approved `test/golden/expected.txt`; it
+normalises only the fake's path, the package version and session ages. Beside it only verdicts — what may reach the
+CLI's argv (an id or path that reads as an option is refused, the prompt follows `--`), `--force` only from
+`CURSOR_ALLOW_YOLO`, `--sandbox` only from `CURSOR_SANDBOX`, the release checks (`check:supports`,
+`check:addresses`) — and the reproductions of fixed P0/P1 (the process-group cancellation of 1.1.0, the stream
+parser of 1.2.0). A fixed P0/P1 adds a recorded case: a recording the golden replays, or a case beside the verdict it
+breaks. A pull request adds no net test lines; a test per behaviour, of wording or of formatting is not written.
+
+**Rule 2 — the approved output.** `GOLDEN_APPROVE=1 npm run test:golden` rewrites `test/golden/expected.txt`; the
+diff of that file is the change of behaviour and is named in the pull request with its reason, as is any change of a
+verdict test. A test that breaks on a right change and is none of these is deleted, not repaired.
+
+**Rule 3 — where tests run.** Before a commit: the lint, the typecheck, the golden and the reproductions of the P0/P1
+the change fixes. CI (`.github/workflows/ci.yml`) on a pull request and on a push to main: Node 24 — the Node the
+release is built on — with the lint, the typecheck, the audit and only the test files the change reaches
+(`scripts/reached-tests.mjs`: the map from changed paths to test files; a path it does not name, a missing base and a
+missing test file a rule names reach every test file, documentation and the lint configuration none); the job's limit
+is 5 minutes. The weekly run (Mondays) and a manual
+one (`workflow_dispatch`): Node 22 and 24, every test file. The release workflow runs every test file on Node 22 and 24
+before it publishes.
+
+**Enforcement.** The required check of `main` is `Node 24`. `npm run lint` covers the test modules (§1).
+

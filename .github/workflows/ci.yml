@@ -1,27 +1,40 @@
 name: CI
 
+# A pull request and a push to main: Node 24 (the Node the release is built and published on), the lint, the
+# typecheck, the audit and only the test files the change reaches (scripts/reached-tests.mjs). The weekly run and a manual
+# one: every Node the package supports (engines: >=22) and every test file (docs/SYSTEMIC.md §2).
+
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: "23 5 * * 1" # Mondays: the whole matrix, every test
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  # a pull request's runs share one group and a superseded one is cancelled; every other run is a group of its own
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     name: Node ${{ matrix.node }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5 # docs/SYSTEMIC.md §2: a pull request's CI stays under 5 minutes
     strategy:
       matrix:
-        node: [22, 24]
+        node: ${{ fromJSON(contains(fromJSON('["schedule", "workflow_dispatch"]'), github.event_name) && '[22, 24]' || '[24]') }}
       fail-fast: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0 # the baseline ratchet of `npm run lint` compares with the base branch
+          fetch-depth: 0 # the baseline ratchet of `npm run lint` and the test scope compare with the base
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ matrix.node }}
@@ -30,5 +43,18 @@ jobs:
       - name: Lint — formatting, structure, repeats, the baseline ratchet (docs/SYSTEMIC.md §1)
         run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      - name: Tests — the ones this change reaches; every one weekly and by hand (docs/SYSTEMIC.md §2)
+        env:
+          # a pull request's base, a push's previous head; empty (every test) for the weekly and a manual run
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
+        run: |
+          files="$(node scripts/reached-tests.mjs "$BASE")"
+          if [ -z "$files" ]; then
+            echo "No test file reaches this change."
+            exit 0
+          fi
+          echo "$files"
+          npm run build
+          # shellcheck disable=SC2086 # one test file per line, no spaces in the names
+          node --test $files
       - run: npm audit --omit=dev --audit-level=high
