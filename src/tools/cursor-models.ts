@@ -2,15 +2,13 @@ import { z } from "zod/v4";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { execute } from "../executor.js";
 import { CursorAbortError } from "../errors.js";
+import { stripAnsi } from "../utils.js";
 
 export const cursorModelsInputSchema = z.object({});
 
-const ANSI = /\x1B\[[0-9;?]*[ -\/]*[@-~]/g;
-
 /** The CLI's `models` output as text: ANSI stripped; empty when it lists nothing ("No models available …"). */
 export function cleanModelsOutput(stdout: string): string {
-  const text = stdout
-    .replace(ANSI, "")
+  const text = stripAnsi(stdout)
     .split("\n")
     .filter((line) => !/^\s*Loading models/i.test(line)) // the CLI's progress line, redrawn with cursor codes
     .join("\n")

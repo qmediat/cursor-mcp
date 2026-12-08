@@ -18,13 +18,5 @@
     "complexity": {
       "count": 1
     }
-  },
-  "src/tools/cursor-health.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
   }
 }

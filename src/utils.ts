@@ -18,6 +18,13 @@ export function which(binary: string): Promise<string | null> {
   });
 }
 
+const ANSI = /\x1B\[[0-9;?]*[ -\/]*[@-~]/g;
+
+/** The CLI's terminal output as plain text: its ANSI cursor and colour codes removed. */
+export function stripAnsi(text: string): string {
+  return text.replace(ANSI, "");
+}
+
 /**
  * Format duration in ms to human-readable string.
  */
