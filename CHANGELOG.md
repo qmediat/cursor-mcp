@@ -4,9 +4,14 @@
 
 ### Fixed
 
-- `cursor_health` reports the login state the CLI's `status` ends with ("Logged in …"), without its terminal codes: the
-  current cursor-agent redraws progress lines before it, so the first line the check took was only cursor codes and the
-  Auth line looked empty. `cursor_models` and `cursor_health` strip the codes through one helper.
+- `cursor_health` reads the login from the CLI's own verdict (`cursor-agent status --format json`): a login the server
+  confirmed is `[OK]` with the account's address; a stored login the server did not confirm ("Logged in (unable to
+  fetch user details)") is `[WARN]` — a run may still stop at "Authentication required" —, where it was `[OK]`;
+  partially authenticated or logged out is `[FAIL]`, and with `CURSOR_API_KEY` set (which runs use and `status` does
+  not check) a `[WARN]`. A CLI that prints `status` as text is read without its terminal codes: only "Logged in as …" is
+  `[OK]`. Before, the Auth line was the first line of the text output — on the current CLI only cursor codes — and
+  `[OK]` unless the text said "not logged in". `cursor_models` and `cursor_health` strip terminal codes through one
+  helper.
 
 ### Changed
 
