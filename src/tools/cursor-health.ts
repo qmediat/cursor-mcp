@@ -16,18 +16,23 @@ interface Check {
 
 const check = (level: Level, text: string): Check => ({ level, text });
 
-/** `cursor-agent status --format json`: `userInfo` only when the server confirmed the stored login. */
+/** `cursor-agent status --format json`: `isAuthenticated` decides; `userInfo` (an object) only when the server
+ * confirmed the stored login; the other fields are read only when they have the shape the CLI prints. */
 const StatusJson = z.object({
   isAuthenticated: z.boolean(),
-  message: z.string().nullish(),
-  userInfo: z.object({ email: z.string().nullish() }).passthrough().nullish(),
+  message: z.unknown().optional(),
+  userInfo: z.unknown().optional(),
 });
+const UserInfo = z.object({ email: z.string() });
 type StatusJson = z.infer<typeof StatusJson>;
 
 /** No stored login: a failure, unless CURSOR_API_KEY is set — runs use the key, `status` reads only a stored login. */
 function notAuthenticated(said: string): Check {
   if (process.env.CURSOR_API_KEY) {
-    return check("WARN", `Auth: ${said}; CURSOR_API_KEY is set and runs use it (status does not check it)`);
+    return check(
+      "WARN",
+      `Auth: ${said || "no stored login"}; CURSOR_API_KEY is set and runs use it (status does not check it)`,
+    );
   }
   return check("FAIL", "Not authenticated. Run: agent login");
 }
@@ -35,11 +40,11 @@ function notAuthenticated(said: string): Check {
 /** The CLI's own verdict: a login the server confirmed is OK; a stored login it did not confirm is a warning — a run
  * may still stop at "Authentication required". */
 function authFromJson(status: StatusJson): Check {
-  const said = status.message ?? "";
+  const said = typeof status.message === "string" ? status.message : "";
   if (!status.isAuthenticated) return notAuthenticated(said);
-  if (status.userInfo) {
-    const email = status.userInfo.email;
-    return check("OK", `Auth: logged in${email ? ` as ${email}` : ""}`);
+  if (typeof status.userInfo === "object" && status.userInfo !== null) {
+    const info = UserInfo.safeParse(status.userInfo);
+    return check("OK", `Auth: logged in${info.success && info.data.email ? ` as ${info.data.email}` : ""}`);
   }
   return check("WARN", `Auth: ${said} — the server did not confirm the stored login; a run may ask for agent login`);
 }
