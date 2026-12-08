@@ -2,10 +2,20 @@ import { z } from "zod/v4";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { CursorAbortError } from "../errors.js";
 import { execute, parseMaxConcurrency } from "../executor.js";
-import { which } from "../utils.js";
+import { stripAnsi, which } from "../utils.js";
 import { CURSOR_BINARY } from "../types.js";
 
 export const cursorHealthInputSchema = z.object({});
+
+/** The login state `status` ends with: the CLI redraws progress lines ("Checking authentication status...") with cursor
+ * codes before it, so its first line is empty and the answer is the last line with text. */
+function authLine(status: string): string {
+  const lines = status
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line !== "");
+  return lines.at(-1) ?? "(the CLI printed nothing)";
+}
 
 export async function handleCursorHealth(signal?: AbortSignal): Promise<CallToolResult> {
   const checks: string[] = [];
@@ -46,14 +56,12 @@ export async function handleCursorHealth(signal?: AbortSignal): Promise<CallTool
         parseJson: false,
         ...(signal ? { signal } : {}),
       });
-      if (
-        result.stdout.toLowerCase().includes("not logged in") ||
-        result.stdout.toLowerCase().includes("not authenticated")
-      ) {
+      const status = stripAnsi(result.stdout);
+      if (/not logged in|not authenticated/i.test(status)) {
         checks.push("[FAIL] Not authenticated. Run: agent login");
         healthy = false;
       } else {
-        checks.push(`[OK] Auth: ${result.stdout.split("\n")[0]}`);
+        checks.push(`[OK] Auth: ${authLine(status)}`);
       }
     } catch (error) {
       if (error instanceof CursorAbortError) throw error;

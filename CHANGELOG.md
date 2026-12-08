@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `cursor_health` reports the login state the CLI's `status` ends with ("Logged in …"), without its terminal codes: the
+  current cursor-agent redraws progress lines before it, so the first line the check took was only cursor codes and the
+  Auth line looked empty. `cursor_models` and `cursor_health` strip the codes through one helper.
+
 ### Changed
 
 - Development only: `npm run check:supports` compares `server.json` (`version` and every `packages[].version`) and the
