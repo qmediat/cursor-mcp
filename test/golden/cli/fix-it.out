@@ -1,0 +1,14 @@
+{"type":"system","subtype":"init","apiKeySource":"login","cwd":"/w","session_id":"s-1","model":"Composer 2.5","permissionMode":"default"}
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"fix it"}]},"session_id":"s-1"}
+{"type":"tool_call","subtype":"started","call_id":"c1","tool_call":{"readToolCall":{"args":{"path":"src/a.ts"}}},"session_id":"s-1"}
+{"type":"tool_call","subtype":"completed","call_id":"c1","tool_call":{"readToolCall":{"args":{"path":"src/a.ts"},"result":{"success":{"content":"x","isEmpty":false,"exceededLimit":false,"totalLines":1,"totalChars":1}}}},"session_id":"s-1"}
+{"type":"tool_call","subtype":"completed","call_id":"c2","tool_call":{"editToolCall":{"args":{"path":"src/a.ts"},"result":{"success":{}}}},"session_id":"s-1"}
+{"type":"tool_call","subtype":"completed","call_id":"c3","tool_call":{"writeToolCall":{"args":{"path":"src/b.ts"},"result":{"success":{}}}},"session_id":"s-1"}
+{"type":"tool_call","subtype":"completed","call_id":"c4","tool_call":{"editToolCall":{"args":{"path":"src/a.ts"},"result":{"success":{}}}},"session_id":"s-1"}
+{"type":"tool_call","subtype":"completed","call_id":"c5","tool_call":{"editToolCall":{"args":{"path":"src/c.ts"},"result":{"rejected":{"reason":"no --force"}}}},"session_id":"s-1"}
+{"type":"tool_call","subtype":"completed","call_id":"c6","tool_call":{"shellToolCall":{"args":{"command":"rm -f src/d.ts"},"result":{"success":{}}}},"session_id":"s-1"}
+{"type":"tool_call","subtype":"completed","call_id":"c7","tool_call":{"writeToolCall":{"args":{"path":"src/e.ts"},"result":{"success":false}}},"session_id":"s-1"}
+{"type":"tool_call","subtype":"completed","call_id":"c8","tool_call":{"editToolCall":{"args":{"path":"src/c.ts"},"result":{"success":{"applied":true}}}},"session_id":"s-1"}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Done."}]},"session_id":"s-1"}
+this line is not JSON
+{"type":"result","subtype":"success","is_error":false,"duration_ms":1234,"duration_api_ms":1000,"result":"Done.","session_id":"s-1","request_id":"r-9"}

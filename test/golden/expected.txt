@@ -1,0 +1,560 @@
+## initialize
+{
+  "result": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {
+      "tools": {
+        "listChanged": true
+      }
+    },
+    "serverInfo": {
+      "name": "cursor-mcp",
+      "version": "<version>"
+    }
+  },
+  "jsonrpc": "2.0",
+  "id": 1
+}
+## tools/list
+{
+  "result": {
+    "tools": [
+      {
+        "name": "cursor_agent",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prompt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100000
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._\\/-]*$"
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "agent",
+                "plan",
+                "ask"
+              ]
+            },
+            "workspace": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "timeout_seconds": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 3600
+            }
+          },
+          "required": [
+            "prompt"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "outputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "exit_code": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "is_error": {
+              "type": "boolean"
+            },
+            "session_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "request_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "model": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "duration_ms": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "tool_calls": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "files_changed": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "files_proposed": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "noise_lines": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "noise_sample": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "stderr": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "result",
+            "status",
+            "exit_code",
+            "is_error",
+            "session_id",
+            "request_id",
+            "model",
+            "duration_ms",
+            "tool_calls",
+            "files_changed",
+            "files_proposed",
+            "noise_lines",
+            "noise_sample",
+            "stderr"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "cursor_reply",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "prompt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100000
+            },
+            "session_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._\\/-]*$"
+            },
+            "timeout_seconds": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 3600
+            }
+          },
+          "required": [
+            "prompt",
+            "session_id"
+          ]
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "outputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "exit_code": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "is_error": {
+              "type": "boolean"
+            },
+            "session_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "request_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "model": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "duration_ms": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "tool_calls": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "files_changed": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "files_proposed": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "noise_lines": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "noise_sample": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "stderr": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "result",
+            "status",
+            "exit_code",
+            "is_error",
+            "session_id",
+            "request_id",
+            "model",
+            "duration_ms",
+            "tool_calls",
+            "files_changed",
+            "files_proposed",
+            "noise_lines",
+            "noise_sample",
+            "stderr"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "cursor_models",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      {
+        "name": "cursor_sessions",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      {
+        "name": "cursor_health",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      }
+    ]
+  },
+  "jsonrpc": "2.0",
+  "id": 2
+}
+## cursor_health
+cli: ["--version"]
+cli: ["status"]
+{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Cursor MCP Health Check: HEALTHY\n\n[OK] cursor-agent found: <fake>/cursor-agent\n[OK] Version: 2026.04.17-479fd04\n[OK] Auth: Logged in (unable to fetch user details)\n[INFO] Max concurrency: 3 (CURSOR_MAX_CONCURRENCY)\n[INFO] Auto-approve mode: disabled (safe)"
+      }
+    ]
+  },
+  "jsonrpc": "2.0",
+  "id": 3
+}
+## cursor_models
+cli: ["models"]
+{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "auto - Auto\ncomposer-2.5 - Composer 2.5"
+      }
+    ]
+  },
+  "jsonrpc": "2.0",
+  "id": 4
+}
+## cursor_agent with a progress token
+cli: ["-p","--output-format","stream-json","--trust","--model","composer-2.5","--workspace","/w","--","fix-it"]
+{
+  "method": "notifications/progress",
+  "params": {
+    "progressToken": "p1",
+    "progress": 1,
+    "message": "model Composer 2.5"
+  },
+  "jsonrpc": "2.0"
+}
+{
+  "method": "notifications/progress",
+  "params": {
+    "progressToken": "p1",
+    "progress": 2,
+    "message": "readToolCall src/a.ts"
+  },
+  "jsonrpc": "2.0"
+}
+{
+  "method": "notifications/progress",
+  "params": {
+    "progressToken": "p1",
+    "progress": 3,
+    "message": "editToolCall src/a.ts"
+  },
+  "jsonrpc": "2.0"
+}
+{
+  "method": "notifications/progress",
+  "params": {
+    "progressToken": "p1",
+    "progress": 4,
+    "message": "writeToolCall src/b.ts"
+  },
+  "jsonrpc": "2.0"
+}
+{
+  "method": "notifications/progress",
+  "params": {
+    "progressToken": "p1",
+    "progress": 5,
+    "message": "editToolCall src/a.ts"
+  },
+  "jsonrpc": "2.0"
+}
+{
+  "method": "notifications/progress",
+  "params": {
+    "progressToken": "p1",
+    "progress": 6,
+    "message": "editToolCall src/c.ts (not applied)"
+  },
+  "jsonrpc": "2.0"
+}
+{
+  "method": "notifications/progress",
+  "params": {
+    "progressToken": "p1",
+    "progress": 7,
+    "message": "shellToolCall rm -f src/d.ts"
+  },
+  "jsonrpc": "2.0"
+}
+{
+  "method": "notifications/progress",
+  "params": {
+    "progressToken": "p1",
+    "progress": 8,
+    "message": "writeToolCall src/e.ts (not applied)"
+  },
+  "jsonrpc": "2.0"
+}
+{
+  "method": "notifications/progress",
+  "params": {
+    "progressToken": "p1",
+    "progress": 9,
+    "message": "editToolCall src/c.ts"
+  },
+  "jsonrpc": "2.0"
+}
+{
+  "method": "notifications/progress",
+  "params": {
+    "progressToken": "p1",
+    "progress": 10,
+    "message": "assistant message"
+  },
+  "jsonrpc": "2.0"
+}
+{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Done.\n\n---\nSession: s-1 | Model: Composer 2.5 | Duration: 1.2s | Tool calls: 8 | Non-event stdout lines: 1\n\nFiles changed:\n  src/a.ts\n  src/b.ts\n  src/c.ts\n\nFiles proposed, not applied (no --force, refused or failed):\n  src/e.ts"
+      }
+    ],
+    "structuredContent": {
+      "result": "Done.",
+      "status": "success",
+      "exit_code": 0,
+      "is_error": false,
+      "session_id": "s-1",
+      "request_id": "r-9",
+      "model": "Composer 2.5",
+      "duration_ms": 1234,
+      "tool_calls": 8,
+      "files_changed": [
+        "src/a.ts",
+        "src/b.ts",
+        "src/c.ts"
+      ],
+      "files_proposed": [
+        "src/e.ts"
+      ],
+      "noise_lines": 1,
+      "noise_sample": [
+        "this line is not JSON"
+      ],
+      "stderr": null
+    }
+  },
+  "jsonrpc": "2.0",
+  "id": 5
+}
+## cursor_reply
+cli: ["-p","--output-format","stream-json","--trust","--resume","s-1","--model","composer-2.5","--","follow-up"]
+{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Both files compile.\n\n---\nSession: s-1 | Model: Composer 2.5 | Duration: 812ms"
+      }
+    ],
+    "structuredContent": {
+      "result": "Both files compile.",
+      "status": "success",
+      "exit_code": 0,
+      "is_error": false,
+      "session_id": "s-1",
+      "request_id": "r-10",
+      "model": "Composer 2.5",
+      "duration_ms": 812,
+      "tool_calls": 0,
+      "files_changed": [],
+      "files_proposed": [],
+      "noise_lines": 0,
+      "noise_sample": [],
+      "stderr": null
+    }
+  },
+  "jsonrpc": "2.0",
+  "id": 6
+}
+## cursor_sessions
+{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Sessions (this server instance):\n\n- **s-1**\n  composer-2.5 | 2 msgs | <age> ago\n  \"fix-it\"\n\nUse cursor_reply with a session_id to continue a conversation."
+      }
+    ]
+  },
+  "jsonrpc": "2.0",
+  "id": 7
+}
+## cursor_agent, CLI fails
+cli: ["-p","--output-format","stream-json","--trust","--mode","plan","--","logged-out"]
+{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Cursor CLI error: cursor-agent exited with code 1\nExit code: 1\nstderr: Error: Authentication required. Please run 'agent login' first, or set CURSOR_API_KEY environment variable."
+      }
+    ],
+    "isError": true
+  },
+  "jsonrpc": "2.0",
+  "id": 8
+}
