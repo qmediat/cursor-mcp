@@ -358,6 +358,39 @@ cli: ["status","--format","json"]
   "jsonrpc": "2.0",
   "id": 3
 }
+## cursor_health, a CLI without status --format
+cli: ["--version"]
+cli: ["status","--format","json"]
+cli: ["status"]
+{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Cursor MCP Health Check: UNHEALTHY\n\n[OK] cursor-agent found: <fake>/cursor-agent\n[OK] Version: 2026.04.17-479fd04\n[FAIL] Not authenticated. Run: agent login\n[INFO] Max concurrency: 3 (CURSOR_MAX_CONCURRENCY)\n[INFO] Auto-approve mode: disabled (safe)"
+      }
+    ],
+    "isError": true
+  },
+  "jsonrpc": "2.0",
+  "id": 4
+}
+## cursor_health, status JSON of another shape (message an object, userInfo null)
+cli: ["--version"]
+cli: ["status","--format","json"]
+{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Cursor MCP Health Check: UNHEALTHY\n\n[OK] cursor-agent found: <fake>/cursor-agent\n[OK] Version: 2026.04.17-479fd04\n[FAIL] Not authenticated. Run: agent login\n[INFO] Max concurrency: 3 (CURSOR_MAX_CONCURRENCY)\n[INFO] Auto-approve mode: disabled (safe)"
+      }
+    ],
+    "isError": true
+  },
+  "jsonrpc": "2.0",
+  "id": 5
+}
 ## cursor_models
 cli: ["models"]
 {
@@ -370,7 +403,7 @@ cli: ["models"]
     ]
   },
   "jsonrpc": "2.0",
-  "id": 4
+  "id": 6
 }
 ## cursor_agent with a progress token
 cli: ["-p","--output-format","stream-json","--trust","--model","composer-2.5","--workspace","/w","--","fix-it"]
@@ -498,7 +531,7 @@ cli: ["-p","--output-format","stream-json","--trust","--model","composer-2.5","-
     }
   },
   "jsonrpc": "2.0",
-  "id": 5
+  "id": 7
 }
 ## cursor_reply
 cli: ["-p","--output-format","stream-json","--trust","--resume","s-1","--model","composer-2.5","--","follow-up"]
@@ -528,7 +561,7 @@ cli: ["-p","--output-format","stream-json","--trust","--resume","s-1","--model",
     }
   },
   "jsonrpc": "2.0",
-  "id": 6
+  "id": 8
 }
 ## cursor_sessions
 {
@@ -541,7 +574,7 @@ cli: ["-p","--output-format","stream-json","--trust","--resume","s-1","--model",
     ]
   },
   "jsonrpc": "2.0",
-  "id": 7
+  "id": 9
 }
 ## cursor_agent, CLI fails
 cli: ["-p","--output-format","stream-json","--trust","--mode","plan","--","logged-out"]
@@ -556,5 +589,5 @@ cli: ["-p","--output-format","stream-json","--trust","--mode","plan","--","logge
     "isError": true
   },
   "jsonrpc": "2.0",
-  "id": 8
+  "id": 10
 }

@@ -27,6 +27,12 @@ const STEPS = [
   ],
   ["tools/list", "tools/list", {}],
   ["cursor_health", "tools/call", { name: "cursor_health", arguments: {} }],
+  ["cursor_health, a CLI without status --format", "tools/call", { name: "cursor_health", arguments: {} }],
+  [
+    "cursor_health, status JSON of another shape (message an object, userInfo null)",
+    "tools/call",
+    { name: "cursor_health", arguments: {} },
+  ],
   ["cursor_models", "tools/call", { name: "cursor_models", arguments: {} }],
   [
     "cursor_agent with a progress token",
@@ -50,15 +56,22 @@ const STEPS = [
   ],
 ];
 
-/** The fake cursor-agent: logs its argv, replays the recording; a missing recording is said and exits 99. */
+/** The fake cursor-agent: logs its argv and replays the recording of its name — a run's prompt, a command's words
+ * ("status --format json" → status-format-json) —, the Nth call of a name `<name>.<N>.*` when there is one; a missing
+ * recording is said and exits 99. */
 const fakeSource = (log) => `#!/usr/bin/env node
 const fs = require("node:fs");
 const args = process.argv.slice(2);
 fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify(args) + "\\n");
-const name = args.includes("-p") ? args.at(-1) : args[0].replace(/^-+/, "");
-const read = (ext) => fs.existsSync(${JSON.stringify(CLI)} + "/" + name + "." + ext) ? fs.readFileSync(${JSON.stringify(CLI)} + "/" + name + "." + ext) : null;
+const name = args.includes("-p") ? args.at(-1) : args.join("-").replace(/^-+/, "").replace(/-+/g, "-");
+const counter = ${JSON.stringify(log)} + "." + name;
+const n = Number(fs.existsSync(counter) ? fs.readFileSync(counter, "utf8") : 0) + 1;
+fs.writeFileSync(counter, String(n));
+const at = (stem, ext) => ${JSON.stringify(CLI)} + "/" + stem + "." + ext;
+const stem = ["out", "err", "exit"].some((ext) => fs.existsSync(at(name + "." + n, ext))) ? name + "." + n : name;
+const read = (ext) => (fs.existsSync(at(stem, ext)) ? fs.readFileSync(at(stem, ext)) : null);
 const [out, err, exit] = [read("out"), read("err"), read("exit")];
-if (out === null && err === null) { process.stderr.write("no recording for " + name); process.exit(99); }
+if (out === null && err === null) { process.stderr.write("no recording for " + stem); process.exit(99); }
 process.stdout.write(out ?? "");
 process.stderr.write(err ?? "");
 process.exitCode = Number(exit ?? 0);
