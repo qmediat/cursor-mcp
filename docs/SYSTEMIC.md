@@ -66,10 +66,11 @@ verdict test. A test that breaks on a right change and is none of these is delet
 **Rule 3 — where tests run.** Before a commit: the lint, the typecheck, the golden and the reproductions of the P0/P1
 the change fixes. CI (`.github/workflows/ci.yml`) on a pull request and on a push to main: Node 24 — the Node the
 release is built on — with the lint, the typecheck, the audit and only the test files the change reaches
-(`scripts/test-scope.mjs`: the map from changed paths to test files; a path it does not name reaches every test file,
-documentation and the lint configuration none); the job stays under 5 minutes. The weekly run (Mondays) and a manual
-one (`workflow_dispatch`): Node 22 and 24, every test file. The release workflow runs every test file before it
-publishes.
+(`scripts/reached-tests.mjs`: the map from changed paths to test files; a path it does not name, a missing base and a
+missing test file a rule names reach every test file, documentation and the lint configuration none); the job's limit
+is 5 minutes. The weekly run (Mondays) and a manual
+one (`workflow_dispatch`): Node 22 and 24, every test file. The release workflow runs every test file on Node 22 and 24
+before it publishes.
 
 **Enforcement.** The required check of `main` is `Node 24`. `npm run lint` covers the test modules (§1).
 

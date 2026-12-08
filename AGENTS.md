@@ -7,7 +7,7 @@
 | Install | `npm install` |
 | Build | `npm run build` |
 | Check before a commit | `npm run lint && npm run typecheck && npm run test:golden`, and the test files of the P0/P1 the change fixes (`node --test <file>` after `npm run build`) |
-| The test files a change reaches (what CI runs on a pull request) | `node scripts/test-scope.mjs origin/main` |
+| The test files a change reaches (what CI runs on a pull request) | `node scripts/reached-tests.mjs origin/main` |
 | Approve a changed golden output | `GOLDEN_APPROVE=1 npm run test:golden`, then read the diff of `test/golden/expected.txt` |
 | The whole suite (CI runs it weekly and by hand) | `npm test` |
 | Format | `npm run format` |
@@ -24,7 +24,7 @@ Developing needs Node.js 22.18+ or 24.11+ (the lint toolchain); running needs 22
 | `src/` | The server and its five tools (`src/tools/`) |
 | `test/golden.test.mjs` | The golden scenario: every tool through `node dist/index.js` on recorded CLI output (`test/golden/cli/`), the whole transcript compared with `test/golden/expected.txt` |
 | `test/` | Beside the golden, only verdicts (what reaches the CLI's argv, `--force`, the release checks) and reproductions of fixed P0/P1; `test/support/fake-agent.mjs` is the fake `cursor-agent` |
-| `scripts/test-scope.mjs` | The map from changed paths to the test files they reach |
+| `scripts/reached-tests.mjs` | The map from changed paths to the test files they reach |
 | `scripts/check-supports.mjs` | The version check: README "Supports", `server.json`, `package-lock.json` |
 | `scripts/check-addresses.mjs` | The address check: the allowed domains and the per-file allowlist `REPOSITORY_ADDRESSES` |
 | `docs/SYSTEMIC.md` | Conventions every change keeps, the exemplars |

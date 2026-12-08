@@ -1,7 +1,7 @@
 name: CI
 
 # A pull request and a push to main: Node 24 (the Node the release is built and published on), the lint, the
-# typecheck, the audit and only the test files the change reaches (scripts/test-scope.mjs). The weekly run and a manual
+# typecheck, the audit and only the test files the change reaches (scripts/reached-tests.mjs). The weekly run and a manual
 # one: every Node the package supports (engines: >=22) and every test file (docs/SYSTEMIC.md §2).
 
 on:
@@ -25,7 +25,7 @@ jobs:
   build:
     name: Node ${{ matrix.node }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5 # docs/SYSTEMIC.md §2: a pull request's CI stays under 5 minutes
     strategy:
       matrix:
         node: ${{ fromJSON(contains(fromJSON('["schedule", "workflow_dispatch"]'), github.event_name) && '[22, 24]' || '[24]') }}
@@ -48,7 +48,7 @@ jobs:
           # a pull request's base, a push's previous head; empty (every test) for the weekly and a manual run
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
         run: |
-          files="$(node scripts/test-scope.mjs "$BASE")"
+          files="$(node scripts/reached-tests.mjs "$BASE")"
           if [ -z "$files" ]; then
             echo "No test file reaches this change."
             exit 0
