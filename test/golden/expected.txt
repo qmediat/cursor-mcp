@@ -345,13 +345,13 @@
 }
 ## cursor_health
 cli: ["--version"]
-cli: ["status"]
+cli: ["status","--format","json"]
 {
   "result": {
     "content": [
       {
         "type": "text",
-        "text": "Cursor MCP Health Check: HEALTHY\n\n[OK] cursor-agent found: <fake>/cursor-agent\n[OK] Version: 2026.04.17-479fd04\n[OK] Auth: Logged in (unable to fetch user details)\n[INFO] Max concurrency: 3 (CURSOR_MAX_CONCURRENCY)\n[INFO] Auto-approve mode: disabled (safe)"
+        "text": "Cursor MCP Health Check: HEALTHY\n\n[OK] cursor-agent found: <fake>/cursor-agent\n[OK] Version: 2026.04.17-479fd04\n[WARN] Auth: Logged in (unable to fetch user details) — the server did not confirm the stored login; a run may ask for agent login\n[INFO] Max concurrency: 3 (CURSOR_MAX_CONCURRENCY)\n[INFO] Auto-approve mode: disabled (safe)"
       }
     ]
   },

@@ -1,8 +1,7 @@
-[2K[G
- Starting login process...
-
-[2K[1A[2K[1A[2K[1A[2K[GChecking authentication status...
-[2K[1A[2K[G
- ✓ Login successful!
- Logged in (unable to fetch user details)
-
+{
+  "status": "authenticated",
+  "isAuthenticated": true,
+  "hasAccessToken": true,
+  "hasRefreshToken": true,
+  "message": "Logged in (unable to fetch user details)"
+}
