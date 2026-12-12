@@ -8,7 +8,7 @@ import { CursorResultSchema } from "./types.js";
 export const SystemInitEvent = z
   .object({
     type: z.literal("system"),
-    subtype: z.string().optional(),
+    subtype: z.literal("init").optional(), // the CLI's other `system` events (task_notification, …) are not an init
     model: z.string().optional(),
     session_id: z.string().optional(),
     cwd: z.string().optional(),
@@ -33,7 +33,7 @@ export const AssistantEvent = z
  * completed, `result`; beside it the CLI puts the call's metadata (`toolCallId`, `startedAtMs`, `completedAtMs`,
  * `hookAdditionalContexts`). The kind is the key whose value is an object; Cursor does not enumerate the kinds, so the
  * key name is kept as the tool's name. */
-const ToolKind = z.object({ args: z.record(z.string(), z.unknown()).optional() }).passthrough();
+const ToolKind = z.object({ args: z.unknown().optional(), result: z.unknown().optional() }).passthrough();
 
 export const ToolCallEvent = z
   .object({
@@ -77,26 +77,31 @@ export interface ToolCallSummary {
   readonly target: string | null;
   readonly writes: boolean;
   /** `true` when the completed call reports a `result.success` that is not false/null; `false` for any other result
-   * (rejected without `--force`, an error, a shape this package does not know) or a started event. */
+   * (rejected, an error, a shape this package does not know) or a started event. */
   readonly succeeded: boolean;
+  /** `true` when the completed call reports `result.rejected`: the CLI refused it (a shell command without `--force`). */
+  readonly rejected: boolean;
 }
 
 const PATH_KEYS = ["path", "file", "filePath", "file_path", "target_file", "command"] as const;
 const WRITE_KINDS = /write|edit|delete|create|move|rename|apply|replace|patch/i;
 
-/** The tool of a `tool_call`: a `…ToolCall` key's object first, else the first object; `unknown` when none is one. */
+/** The tool of a `tool_call`: the `…ToolCall` key, else the first key whose value is an object; `unknown` when none. */
 function toolKind(toolCall: Record<string, unknown>): [string, z.infer<typeof ToolKind>] {
   const entries = Object.entries(toolCall);
-  for (const [name, value] of [...entries.filter(([key]) => key.endsWith("ToolCall")), ...entries]) {
-    const kind = ToolKind.safeParse(value);
-    if (kind.success) return [name, kind.data];
-  }
-  return ["unknown", {}];
+  const found =
+    entries.find(([key]) => key.endsWith("ToolCall")) ?? entries.find(([, value]) => ToolKind.safeParse(value).success);
+  if (found === undefined) return ["unknown", {}];
+  const kind = ToolKind.safeParse(found[1]);
+  return [found[0], kind.success ? kind.data : {}];
 }
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
 export function summarizeToolCall(event: ToolCall): ToolCallSummary {
   const [name, call] = toolKind(event.tool_call);
-  const args = call.args ?? {};
+  const args = isRecord(call.args) ? call.args : {};
   let target: string | null = null;
   for (const key of PATH_KEYS) {
     const value = args[key];
@@ -105,10 +110,10 @@ export function summarizeToolCall(event: ToolCall): ToolCallSummary {
       break;
     }
   }
-  const result = (call as { result?: unknown }).result;
-  const success = typeof result === "object" && result !== null ? (result as { success?: unknown }).success : undefined;
-  const succeeded = success !== undefined && success !== null && success !== false; // a value, not a key
-  return { name, target, writes: WRITE_KINDS.test(name), succeeded };
+  const result = isRecord(call.result) ? call.result : {};
+  const succeeded = result.success !== undefined && result.success !== null && result.success !== false; // a value, not a key
+  const rejected = isRecord(result.rejected);
+  return { name, target, writes: WRITE_KINDS.test(name), succeeded, rejected };
 }
 
 /** The longest line kept while waiting for its newline; past it the line is noise (a transcript, not an event). */

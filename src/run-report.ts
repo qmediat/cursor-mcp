@@ -33,7 +33,11 @@ export const runReportSchema = z.object({
   request_id: z.string().nullable(),
   model: z.string().nullable().describe("The model cursor-agent reported at start (its display name), if it did"),
   duration_ms: z.number().nullable(),
-  tool_calls: z.number().int().describe("Completed tool calls the agent made"),
+  tool_calls: z.number().int().describe("Completed tool calls the agent made, the rejected ones included"),
+  tool_calls_rejected: z
+    .number()
+    .int()
+    .describe("Completed tool calls the CLI refused: without --force cursor-agent refuses shell commands"),
   files_changed: z
     .array(z.string())
     .describe(
@@ -42,7 +46,7 @@ export const runReportSchema = z.object({
   files_proposed: z
     .array(z.string())
     .describe(
-      "Paths of file-tool write/edit/delete calls that did not report success (proposed without --force, refused, failed), each once",
+      "Paths of file-tool write/edit/delete calls that did not report success (refused or failed), each once. Without --force cursor-agent applies file edits; a path is here only when the CLI refused or failed that write.",
     ),
   noise_lines: z.number().int().describe("stdout lines that were not stream-json events (counted, never dropped)"),
   noise_sample: z.array(z.string()).describe("The first few of those lines, verbatim (500 characters each at most)"),
@@ -56,6 +60,7 @@ export class RunObserver {
   model: string | null = null;
   initSessionId: string | null = null;
   toolCalls = 0;
+  toolCallsRejected = 0;
   noiseLines = 0;
   readonly noiseSample: string[] = [];
   lastAssistantText: string | null = null;
@@ -96,8 +101,9 @@ export class RunObserver {
 
   private async completed(call: ToolCallSummary): Promise<void> {
     this.toolCalls += 1;
+    if (call.rejected) this.toolCallsRejected += 1;
     if (call.writes && call.target !== null) this.noteWrite(call.target, call.succeeded);
-    const outcome = call.writes && !call.succeeded ? " (not applied)" : "";
+    const outcome = call.rejected ? " (rejected)" : call.writes && !call.succeeded ? " (not applied)" : "";
     await this.tick(`${call.target === null ? call.name : `${call.name} ${call.target}`}${outcome}`);
   }
 
@@ -148,6 +154,7 @@ export function buildReport(
     model: observer.model,
     duration_ms: parsed?.duration_ms ?? null,
     tool_calls: observer.toolCalls,
+    tool_calls_rejected: observer.toolCallsRejected,
     files_changed: [...observer.filesChanged],
     files_proposed: [...observer.filesProposed],
     noise_lines: observer.noiseLines,
@@ -167,6 +174,7 @@ export function toCallToolResult(report: RunReport): CallToolResult {
   if (report.status !== "success") meta.push(`Status: ${report.status}`);
   if (report.exit_code !== 0) meta.push(`Exit code: ${report.exit_code ?? "killed"}`);
   if (report.tool_calls > 0) meta.push(`Tool calls: ${report.tool_calls}`);
+  if (report.tool_calls_rejected > 0) meta.push(`Rejected: ${report.tool_calls_rejected}`);
   if (report.noise_lines > 0) meta.push(`Non-event stdout lines: ${report.noise_lines}`);
   if (report.noise_lines > 0 && report.status === "no-result-event") {
     lines.push("", "Non-event stdout (sample):", ...report.noise_sample.map((l) => `  ${l}`));
@@ -174,11 +182,7 @@ export function toCallToolResult(report: RunReport): CallToolResult {
   if (meta.length > 0) lines.push("", "---", meta.join(" | "));
   if (report.files_changed.length > 0) lines.push("", "Files changed:", ...report.files_changed.map((f) => `  ${f}`));
   if (report.files_proposed.length > 0) {
-    lines.push(
-      "",
-      "Files proposed, not applied (no --force, refused or failed):",
-      ...report.files_proposed.map((f) => `  ${f}`),
-    );
+    lines.push("", "Files not applied (refused or failed):", ...report.files_proposed.map((f) => `  ${f}`));
   }
   if (report.stderr !== null) lines.push("", `[stderr] ${report.stderr}`);
   return {

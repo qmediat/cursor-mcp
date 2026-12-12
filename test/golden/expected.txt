@@ -116,6 +116,11 @@
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
+            "tool_calls_rejected": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
             "files_changed": {
               "type": "array",
               "items": {
@@ -156,6 +161,7 @@
             "model",
             "duration_ms",
             "tool_calls",
+            "tool_calls_rejected",
             "files_changed",
             "files_proposed",
             "noise_lines",
@@ -256,6 +262,11 @@
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
+            "tool_calls_rejected": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
             "files_changed": {
               "type": "array",
               "items": {
@@ -296,6 +307,7 @@
             "model",
             "duration_ms",
             "tool_calls",
+            "tool_calls_rejected",
             "files_changed",
             "files_proposed",
             "noise_lines",
@@ -351,7 +363,7 @@ cli: ["status","--format","json"]
     "content": [
       {
         "type": "text",
-        "text": "Cursor MCP Health Check: HEALTHY\n\n[OK] cursor-agent found: <fake>/cursor-agent\n[OK] Version: 2026.04.17-479fd04\n[WARN] Auth: Logged in (unable to fetch user details) — the server did not confirm the stored login; a run may ask for agent login\n[INFO] Max concurrency: 3 (CURSOR_MAX_CONCURRENCY)\n[INFO] Auto-approve mode: disabled (safe)"
+        "text": "Cursor MCP Health Check: HEALTHY\n\n[OK] cursor-agent found: <fake>/cursor-agent\n[OK] Version: 2026.12.10-bbb5732\n[WARN] Auth: Logged in (unable to fetch user details) — the server did not confirm the stored login; a run may ask for agent login\n[INFO] Max concurrency: 3 (CURSOR_MAX_CONCURRENCY)\n[INFO] Auto-approve mode: disabled (file edits apply; shell commands are refused)"
       }
     ]
   },
@@ -367,7 +379,7 @@ cli: ["status"]
     "content": [
       {
         "type": "text",
-        "text": "Cursor MCP Health Check: UNHEALTHY\n\n[OK] cursor-agent found: <fake>/cursor-agent\n[OK] Version: 2026.04.17-479fd04\n[FAIL] Not authenticated. Run: agent login\n[INFO] Max concurrency: 3 (CURSOR_MAX_CONCURRENCY)\n[INFO] Auto-approve mode: disabled (safe)"
+        "text": "Cursor MCP Health Check: UNHEALTHY\n\n[OK] cursor-agent found: <fake>/cursor-agent\n[OK] Version: 2026.12.10-bbb5732\n[FAIL] Not authenticated. Run: agent login\n[INFO] Max concurrency: 3 (CURSOR_MAX_CONCURRENCY)\n[INFO] Auto-approve mode: disabled (file edits apply; shell commands are refused)"
       }
     ],
     "isError": true
@@ -383,7 +395,7 @@ cli: ["status","--format","json"]
     "content": [
       {
         "type": "text",
-        "text": "Cursor MCP Health Check: UNHEALTHY\n\n[OK] cursor-agent found: <fake>/cursor-agent\n[OK] Version: 2026.04.17-479fd04\n[FAIL] Not authenticated. Run: agent login\n[INFO] Max concurrency: 3 (CURSOR_MAX_CONCURRENCY)\n[INFO] Auto-approve mode: disabled (safe)"
+        "text": "Cursor MCP Health Check: UNHEALTHY\n\n[OK] cursor-agent found: <fake>/cursor-agent\n[OK] Version: 2026.12.10-bbb5732\n[FAIL] Not authenticated. Run: agent login\n[INFO] Max concurrency: 3 (CURSOR_MAX_CONCURRENCY)\n[INFO] Auto-approve mode: disabled (file edits apply; shell commands are refused)"
       }
     ],
     "isError": true
@@ -457,7 +469,7 @@ cli: ["-p","--output-format","stream-json","--trust","--model","composer-2.5","-
   "params": {
     "progressToken": "p1",
     "progress": 6,
-    "message": "shellToolCall node -e \"import { add } from '/private/tmp/golden-w/math.mjs'; console.log(add(2, 3));\""
+    "message": "shellToolCall node -e \"import { add } from '/private/tmp/golden-w/math.mjs'; console.log(add(2, 3));\" (rejected)"
   },
   "jsonrpc": "2.0"
 }
@@ -484,7 +496,7 @@ cli: ["-p","--output-format","stream-json","--trust","--model","composer-2.5","-
     "content": [
       {
         "type": "text",
-        "text": "Szukam pliku `math.mjs` i sprawdzam implementację `add`.\nWykryto błąd: `add` odejmuje zamiast dodawać.\n**Fixed.** In `math.mjs`, `add` was implemented with subtraction (`a - b`), so `add(2, 3)` returned `-1` instead of `5`.\n\nIt now uses addition:\n\n```javascript\nexport const add = (a, b) => a + b;\n```\n\n`add(2, 3)` now returns `5`.\n\n---\nSession: d40f6fa4-0021-44e1-8afd-e4fca411af77 | Model: Composer 2.5 | Duration: 7.8s | Tool calls: 4\n\nFiles changed:\n  /private/tmp/golden-w/math.mjs"
+        "text": "Szukam pliku `math.mjs` i sprawdzam implementację `add`.\nWykryto błąd: `add` odejmuje zamiast dodawać.\n**Fixed.** In `math.mjs`, `add` was implemented with subtraction (`a - b`), so `add(2, 3)` returned `-1` instead of `5`.\n\nIt now uses addition:\n\n```javascript\nexport const add = (a, b) => a + b;\n```\n\n`add(2, 3)` now returns `5`.\n\n---\nSession: d40f6fa4-0021-44e1-8afd-e4fca411af77 | Model: Composer 2.5 | Duration: 7.8s | Tool calls: 4 | Rejected: 1\n\nFiles changed:\n  /private/tmp/golden-w/math.mjs"
       }
     ],
     "structuredContent": {
@@ -497,6 +509,7 @@ cli: ["-p","--output-format","stream-json","--trust","--model","composer-2.5","-
       "model": "Composer 2.5",
       "duration_ms": 7784,
       "tool_calls": 4,
+      "tool_calls_rejected": 1,
       "files_changed": [
         "/private/tmp/golden-w/math.mjs"
       ],
@@ -529,6 +542,7 @@ cli: ["-p","--output-format","stream-json","--trust","--resume","d40f6fa4-0021-4
       "model": "Composer 2.5",
       "duration_ms": 2104,
       "tool_calls": 0,
+      "tool_calls_rejected": 0,
       "files_changed": [],
       "files_proposed": [],
       "noise_lines": 0,
@@ -546,7 +560,7 @@ cli: ["-p","--output-format","stream-json","--trust","--model","composer-2.5","-
     "content": [
       {
         "type": "text",
-        "text": "Done.\n\n---\nSession: s-1 | Model: Composer 2.5 | Duration: 1.2s | Tool calls: 8 | Non-event stdout lines: 1\n\nFiles changed:\n  src/a.ts\n  src/b.ts\n  src/c.ts\n\nFiles proposed, not applied (no --force, refused or failed):\n  src/e.ts"
+        "text": "Done.\n\n---\nSession: s-1 | Model: Composer 2.5 | Duration: 1.2s | Tool calls: 8 | Rejected: 1 | Non-event stdout lines: 1\n\nFiles changed:\n  src/a.ts\n  src/b.ts\n  src/c.ts\n\nFiles not applied (refused or failed):\n  src/e.ts"
       }
     ],
     "structuredContent": {
@@ -559,6 +573,7 @@ cli: ["-p","--output-format","stream-json","--trust","--model","composer-2.5","-
       "model": "Composer 2.5",
       "duration_ms": 1234,
       "tool_calls": 8,
+      "tool_calls_rejected": 1,
       "files_changed": [
         "src/a.ts",
         "src/b.ts",

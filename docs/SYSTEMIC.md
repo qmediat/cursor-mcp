@@ -49,8 +49,9 @@ configuration files are outside jscpd's pattern (no logic to repeat).
 
 **Rule 1 — what a test is.** The golden scenario (`test/golden.test.mjs`) starts the server as a client does
 (`node dist/index.js` over stdio), calls every tool against a fake `cursor-agent` that replays recorded CLI output
-(`test/golden/cli/<name>.out|.err|.exit`: real bytes of the CLI, a run and its resumed reply recorded on a live
-account among them; the stream cases of the 1.2.0 P1 fixes are written in Cursor's event shapes) and compares the
+(`test/golden/cli/<name>.out|.err|.exit`: real bytes of the CLI — the version, a run and its resumed reply from
+cursor-agent 2026.12.10, the status and model lists from earlier versions; the stream cases of the 1.2.0 P1 fixes
+are written in Cursor's event shapes) and compares the
 whole transcript — every response, every notification, the argv of every CLI call — with the approved
 `test/golden/expected.txt`; it
 normalises only the fake's path, the package version and session ages. Beside it only verdicts — what may reach the

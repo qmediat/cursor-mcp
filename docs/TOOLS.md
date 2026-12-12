@@ -18,7 +18,7 @@ Both agent tools run cursor-agent with `--output-format stream-json`: the answer
 
 | Mode | Description |
 |------|-------------|
-| `agent` | Tools, terminal, search (default). In headless mode file changes are **proposed in the answer, not applied**, unless the operator set `CURSOR_ALLOW_YOLO=true` (`--force`) |
+| `agent` | Tools, terminal, search (default). File edits **are applied**; shell commands are refused unless the operator set `CURSOR_ALLOW_YOLO=true` (`--force`) |
 | `plan` | Read-only planning — analyses and proposes a plan, makes no edits (in headless mode a clarifying question cannot be answered) |
 | `ask` | Read-only exploration — no file modifications |
 
