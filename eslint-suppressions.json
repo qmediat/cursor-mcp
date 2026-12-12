@@ -13,10 +13,5 @@
     "max-lines-per-function": {
       "count": 1
     }
-  },
-  "src/stream.ts": {
-    "complexity": {
-      "count": 1
-    }
   }
 }

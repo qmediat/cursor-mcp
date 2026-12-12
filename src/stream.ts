@@ -29,14 +29,18 @@ export const AssistantEvent = z
   })
   .passthrough();
 
-/** `tool_call` carries one key per tool kind (`readToolCall`, `editToolCall`, …) with `args` and, when completed,
- * `result`. The kinds are not enumerated by Cursor; the key name is kept as the tool's name. */
+/** `tool_call` carries the tool under one key per kind (`readToolCall`, `editToolCall`, …) with `args` and, when
+ * completed, `result`; beside it the CLI puts the call's metadata (`toolCallId`, `startedAtMs`, `completedAtMs`,
+ * `hookAdditionalContexts`). The kind is the key whose value is an object; Cursor does not enumerate the kinds, so the
+ * key name is kept as the tool's name. */
+const ToolKind = z.object({ args: z.record(z.string(), z.unknown()).optional() }).passthrough();
+
 export const ToolCallEvent = z
   .object({
     type: z.literal("tool_call"),
     subtype: z.enum(["started", "completed"]),
     call_id: z.string().optional(),
-    tool_call: z.record(z.string(), z.object({ args: z.record(z.string(), z.unknown()).optional() }).passthrough()),
+    tool_call: z.record(z.string(), z.unknown()),
     session_id: z.string().optional(),
   })
   .passthrough();
@@ -80,9 +84,19 @@ export interface ToolCallSummary {
 const PATH_KEYS = ["path", "file", "filePath", "file_path", "target_file", "command"] as const;
 const WRITE_KINDS = /write|edit|delete|create|move|rename|apply|replace|patch/i;
 
+/** The tool of a `tool_call`: a `…ToolCall` key's object first, else the first object; `unknown` when none is one. */
+function toolKind(toolCall: Record<string, unknown>): [string, z.infer<typeof ToolKind>] {
+  const entries = Object.entries(toolCall);
+  for (const [name, value] of [...entries.filter(([key]) => key.endsWith("ToolCall")), ...entries]) {
+    const kind = ToolKind.safeParse(value);
+    if (kind.success) return [name, kind.data];
+  }
+  return ["unknown", {}];
+}
+
 export function summarizeToolCall(event: ToolCall): ToolCallSummary {
-  const [name, call] = Object.entries(event.tool_call)[0] ?? ["unknown", { args: undefined }];
-  const args = call?.args ?? {};
+  const [name, call] = toolKind(event.tool_call);
+  const args = call.args ?? {};
   let target: string | null = null;
   for (const key of PATH_KEYS) {
     const value = args[key];
@@ -91,7 +105,7 @@ export function summarizeToolCall(event: ToolCall): ToolCallSummary {
       break;
     }
   }
-  const result = (call as { result?: unknown })?.result;
+  const result = (call as { result?: unknown }).result;
   const success = typeof result === "object" && result !== null ? (result as { success?: unknown }).success : undefined;
   const succeeded = success !== undefined && success !== null && success !== false; // a value, not a key
   return { name, target, writes: WRITE_KINDS.test(name), succeeded };

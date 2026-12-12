@@ -406,7 +406,7 @@ cli: ["models"]
   "id": 6
 }
 ## cursor_agent with a progress token
-cli: ["-p","--output-format","stream-json","--trust","--model","composer-2.5","--workspace","/w","--","fix-it"]
+cli: ["-p","--output-format","stream-json","--trust","--model","composer-2.5","--workspace","/private/tmp/golden-w","--","Fix the bug in math.mjs: add(2, 3) must return 5. Answer in English."]
 {
   "method": "notifications/progress",
   "params": {
@@ -421,7 +421,7 @@ cli: ["-p","--output-format","stream-json","--trust","--model","composer-2.5","-
   "params": {
     "progressToken": "p1",
     "progress": 2,
-    "message": "readToolCall src/a.ts"
+    "message": "assistant message"
   },
   "jsonrpc": "2.0"
 }
@@ -430,7 +430,7 @@ cli: ["-p","--output-format","stream-json","--trust","--model","composer-2.5","-
   "params": {
     "progressToken": "p1",
     "progress": 3,
-    "message": "editToolCall src/a.ts"
+    "message": "globToolCall"
   },
   "jsonrpc": "2.0"
 }
@@ -439,7 +439,7 @@ cli: ["-p","--output-format","stream-json","--trust","--model","composer-2.5","-
   "params": {
     "progressToken": "p1",
     "progress": 4,
-    "message": "writeToolCall src/b.ts"
+    "message": "readToolCall /private/tmp/golden-w/math.mjs"
   },
   "jsonrpc": "2.0"
 }
@@ -448,7 +448,7 @@ cli: ["-p","--output-format","stream-json","--trust","--model","composer-2.5","-
   "params": {
     "progressToken": "p1",
     "progress": 5,
-    "message": "editToolCall src/a.ts"
+    "message": "assistant message"
   },
   "jsonrpc": "2.0"
 }
@@ -457,7 +457,7 @@ cli: ["-p","--output-format","stream-json","--trust","--model","composer-2.5","-
   "params": {
     "progressToken": "p1",
     "progress": 6,
-    "message": "editToolCall src/c.ts (not applied)"
+    "message": "shellToolCall node -e \"import { add } from '/private/tmp/golden-w/math.mjs'; console.log(add(2, 3));\""
   },
   "jsonrpc": "2.0"
 }
@@ -466,7 +466,7 @@ cli: ["-p","--output-format","stream-json","--trust","--model","composer-2.5","-
   "params": {
     "progressToken": "p1",
     "progress": 7,
-    "message": "shellToolCall rm -f src/d.ts"
+    "message": "editToolCall /private/tmp/golden-w/math.mjs"
   },
   "jsonrpc": "2.0"
 }
@@ -475,28 +475,72 @@ cli: ["-p","--output-format","stream-json","--trust","--model","composer-2.5","-
   "params": {
     "progressToken": "p1",
     "progress": 8,
-    "message": "writeToolCall src/e.ts (not applied)"
-  },
-  "jsonrpc": "2.0"
-}
-{
-  "method": "notifications/progress",
-  "params": {
-    "progressToken": "p1",
-    "progress": 9,
-    "message": "editToolCall src/c.ts"
-  },
-  "jsonrpc": "2.0"
-}
-{
-  "method": "notifications/progress",
-  "params": {
-    "progressToken": "p1",
-    "progress": 10,
     "message": "assistant message"
   },
   "jsonrpc": "2.0"
 }
+{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Szukam pliku `math.mjs` i sprawdzam implementację `add`.\nWykryto błąd: `add` odejmuje zamiast dodawać.\n**Fixed.** In `math.mjs`, `add` was implemented with subtraction (`a - b`), so `add(2, 3)` returned `-1` instead of `5`.\n\nIt now uses addition:\n\n```javascript\nexport const add = (a, b) => a + b;\n```\n\n`add(2, 3)` now returns `5`.\n\n---\nSession: d40f6fa4-0021-44e1-8afd-e4fca411af77 | Model: Composer 2.5 | Duration: 7.8s | Tool calls: 4\n\nFiles changed:\n  /private/tmp/golden-w/math.mjs"
+      }
+    ],
+    "structuredContent": {
+      "result": "Szukam pliku `math.mjs` i sprawdzam implementację `add`.\nWykryto błąd: `add` odejmuje zamiast dodawać.\n**Fixed.** In `math.mjs`, `add` was implemented with subtraction (`a - b`), so `add(2, 3)` returned `-1` instead of `5`.\n\nIt now uses addition:\n\n```javascript\nexport const add = (a, b) => a + b;\n```\n\n`add(2, 3)` now returns `5`.",
+      "status": "success",
+      "exit_code": 0,
+      "is_error": false,
+      "session_id": "d40f6fa4-0021-44e1-8afd-e4fca411af77",
+      "request_id": "0af19160-e194-440f-aec4-df10d5619cc0",
+      "model": "Composer 2.5",
+      "duration_ms": 7784,
+      "tool_calls": 4,
+      "files_changed": [
+        "/private/tmp/golden-w/math.mjs"
+      ],
+      "files_proposed": [],
+      "noise_lines": 0,
+      "noise_sample": [],
+      "stderr": null
+    }
+  },
+  "jsonrpc": "2.0",
+  "id": 7
+}
+## cursor_reply
+cli: ["-p","--output-format","stream-json","--trust","--resume","d40f6fa4-0021-44e1-8afd-e4fca411af77","--model","composer-2.5","--","Which file did you change, and what does add(2, 3) return now? Answer in one sentence in English."]
+{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "I changed `math.mjs`, and `add(2, 3)` now returns `5`.\n\n---\nSession: d40f6fa4-0021-44e1-8afd-e4fca411af77 | Model: Composer 2.5 | Duration: 2.1s"
+      }
+    ],
+    "structuredContent": {
+      "result": "I changed `math.mjs`, and `add(2, 3)` now returns `5`.",
+      "status": "success",
+      "exit_code": 0,
+      "is_error": false,
+      "session_id": "d40f6fa4-0021-44e1-8afd-e4fca411af77",
+      "request_id": "298e7404-f4fe-4a8d-99e8-3a8fcbb41e3b",
+      "model": "Composer 2.5",
+      "duration_ms": 2104,
+      "tool_calls": 0,
+      "files_changed": [],
+      "files_proposed": [],
+      "noise_lines": 0,
+      "noise_sample": [],
+      "stderr": null
+    }
+  },
+  "jsonrpc": "2.0",
+  "id": 8
+}
+## cursor_agent, the stream cases of 1.2.0's P1 fixes (a rejected write, a write with success false, a later success)
+cli: ["-p","--output-format","stream-json","--trust","--model","composer-2.5","--workspace","/w","--","stream-cases"]
 {
   "result": {
     "content": [
@@ -531,37 +575,7 @@ cli: ["-p","--output-format","stream-json","--trust","--model","composer-2.5","-
     }
   },
   "jsonrpc": "2.0",
-  "id": 7
-}
-## cursor_reply
-cli: ["-p","--output-format","stream-json","--trust","--resume","s-1","--model","composer-2.5","--","follow-up"]
-{
-  "result": {
-    "content": [
-      {
-        "type": "text",
-        "text": "Both files compile.\n\n---\nSession: s-1 | Model: Composer 2.5 | Duration: 812ms"
-      }
-    ],
-    "structuredContent": {
-      "result": "Both files compile.",
-      "status": "success",
-      "exit_code": 0,
-      "is_error": false,
-      "session_id": "s-1",
-      "request_id": "r-10",
-      "model": "Composer 2.5",
-      "duration_ms": 812,
-      "tool_calls": 0,
-      "files_changed": [],
-      "files_proposed": [],
-      "noise_lines": 0,
-      "noise_sample": [],
-      "stderr": null
-    }
-  },
-  "jsonrpc": "2.0",
-  "id": 8
+  "id": 9
 }
 ## cursor_sessions
 {
@@ -569,12 +583,12 @@ cli: ["-p","--output-format","stream-json","--trust","--resume","s-1","--model",
     "content": [
       {
         "type": "text",
-        "text": "Sessions (this server instance):\n\n- **s-1**\n  composer-2.5 | 2 msgs | <age> ago\n  \"fix-it\"\n\nUse cursor_reply with a session_id to continue a conversation."
+        "text": "Sessions (this server instance):\n\n- **s-1**\n  composer-2.5 | 1 msg | <age> ago\n  \"stream-cases\"\n\n- **d40f6fa4-0021-44e1-8afd-e4fca411af77**\n  composer-2.5 | 2 msgs | <age> ago\n  \"Fix the bug in math.mjs: add(2, 3) must return 5. Answer in English.\"\n\nUse cursor_reply with a session_id to continue a conversation."
       }
     ]
   },
   "jsonrpc": "2.0",
-  "id": 9
+  "id": 10
 }
 ## cursor_agent, CLI fails
 cli: ["-p","--output-format","stream-json","--trust","--mode","plan","--","logged-out"]
@@ -589,5 +603,5 @@ cli: ["-p","--output-format","stream-json","--trust","--mode","plan","--","logge
     "isError": true
   },
   "jsonrpc": "2.0",
-  "id": 10
+  "id": 11
 }

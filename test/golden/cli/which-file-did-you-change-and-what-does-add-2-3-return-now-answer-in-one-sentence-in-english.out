@@ -1,0 +1,8 @@
+{"type":"system","subtype":"init","apiKeySource":"login","cwd":"/private/tmp/golden-w","session_id":"d40f6fa4-0021-44e1-8afd-e4fca411af77","model":"Composer 2.5","permissionMode":"default"}
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"Which file did you change, and what does add(2, 3) return now? Answer in one sentence in English."}]},"session_id":"d40f6fa4-0021-44e1-8afd-e4fca411af77"}
+{"type":"thinking","subtype":"delta","text":"The","session_id":"d40f6fa4-0021-44e1-8afd-e4fca411af77","timestamp_ms":1797092549733}
+{"type":"thinking","subtype":"delta","text":" user","session_id":"d40f6fa4-0021-44e1-8afd-e4fca411af77","timestamp_ms":1797092549848}
+{"type":"thinking","subtype":"delta","text":" wants a one-sentence answer in English about which file I changed and what add(2, 3) returns now.","session_id":"d40f6fa4-0021-44e1-8afd-e4fca411af77","timestamp_ms":1797092549848}
+{"type":"thinking","subtype":"completed","session_id":"d40f6fa4-0021-44e1-8afd-e4fca411af77","timestamp_ms":1797092549848}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"I changed `math.mjs`, and `add(2, 3)` now returns `5`."}]},"session_id":"d40f6fa4-0021-44e1-8afd-e4fca411af77"}
+{"type":"result","subtype":"success","duration_ms":2104,"duration_api_ms":2104,"is_error":false,"result":"I changed `math.mjs`, and `add(2, 3)` now returns `5`.","session_id":"d40f6fa4-0021-44e1-8afd-e4fca411af77","request_id":"298e7404-f4fe-4a8d-99e8-3a8fcbb41e3b","usage":{"inputTokens":5663,"outputTokens":52,"cacheReadTokens":7808,"cacheWriteTokens":0,"reasoningTokens":27}}

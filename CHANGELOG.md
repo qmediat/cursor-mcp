@@ -13,6 +13,11 @@
   version check names its cause. Before, the Auth line was the first line of the text output — on the current CLI only cursor codes — and
   `[OK]` unless the text said "not logged in". `cursor_models` and `cursor_health` strip terminal codes through one
   helper.
+- `cursor_agent` and `cursor_reply` read the tool calls of the current CLI (2026.04.17): its `tool_call` events carry
+  the call's metadata (`toolCallId`, `startedAtMs`, `hookAdditionalContexts`, …) beside the tool, and every such event
+  failed the event's shape — a run's report had no `Tool calls` and no `Files changed`, and no progress line named a
+  tool, whatever the agent edited. The tool is now the one key whose value is an object; the report and the progress
+  show each call and each file a write changed.
 
 ### Changed
 
