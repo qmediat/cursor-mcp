@@ -96,6 +96,9 @@ function toolKind(toolCall: Record<string, unknown>): [string, z.infer<typeof To
   return [found[0], kind.success ? kind.data : {}];
 }
 
+/** A result key that carries a value: present, not null, not false. */
+const isSet = (value: unknown): boolean => value !== undefined && value !== null && value !== false;
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -111,8 +114,8 @@ export function summarizeToolCall(event: ToolCall): ToolCallSummary {
     }
   }
   const result = isRecord(call.result) ? call.result : {};
-  const succeeded = result.success !== undefined && result.success !== null && result.success !== false; // a value, not a key
-  const rejected = isRecord(result.rejected);
+  const succeeded = isSet(result.success);
+  const rejected = isSet(result.rejected);
   return { name, target, writes: WRITE_KINDS.test(name), succeeded, rejected };
 }
 

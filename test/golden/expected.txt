@@ -560,7 +560,7 @@ cli: ["-p","--output-format","stream-json","--trust","--model","composer-2.5","-
     "content": [
       {
         "type": "text",
-        "text": "Done.\n\n---\nSession: s-1 | Model: Composer 2.5 | Duration: 1.2s | Tool calls: 8 | Rejected: 1 | Non-event stdout lines: 1\n\nFiles changed:\n  src/a.ts\n  src/b.ts\n  src/c.ts\n\nFiles not applied (refused or failed):\n  src/e.ts"
+        "text": "Done.\n\n---\nSession: s-1 | Model: Composer 2.5 | Duration: 1.2s | Tool calls: 8 | Rejected: 1 | Non-event stdout lines: 1\n\nFiles changed:\n  src/a.ts\n  src/b.ts\n  src/c.ts\n\nFiles not reported as applied:\n  src/e.ts"
       }
     ],
     "structuredContent": {

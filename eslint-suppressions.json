@@ -6,7 +6,7 @@
   },
   "src/run-report.ts": {
     "complexity": {
-      "count": 3
+      "count": 1
     }
   },
   "src/server.ts": {

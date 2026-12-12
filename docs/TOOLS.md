@@ -8,7 +8,7 @@
 | `cursor_sessions` | List agent sessions (this server instance) | — |
 | `cursor_health` | Check installation, auth, and config | — |
 
-Both agent tools run cursor-agent with `--output-format stream-json`: the answer, its `session_id`, `request_id`, the model cursor-agent reported, the duration, the number of tool calls and the files changed (write/edit targets, each once) come back as text and as `structuredContent` (`outputSchema` published). A client that sends a progress token on the request gets one `notifications/progress` per event (model, tool call, assistant message), so a ten-minute run never looks dead.
+Both agent tools run cursor-agent with `--output-format stream-json`: the answer, its `session_id`, `request_id`, the model cursor-agent reported, the duration, the number of tool calls and of those the CLI refused (`Rejected: N`, `tool_calls_rejected`), the files changed (write/edit targets, each once) and the files whose write did not report success come back as text and as `structuredContent` (`outputSchema` published). A client that sends a progress token on the request gets one `notifications/progress` per event (model, tool call, assistant message), so a ten-minute run never looks dead.
 
 ## Models
 

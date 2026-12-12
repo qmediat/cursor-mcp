@@ -46,7 +46,7 @@ export const runReportSchema = z.object({
   files_proposed: z
     .array(z.string())
     .describe(
-      "Paths of file-tool write/edit/delete calls that did not report success (refused or failed), each once. Without --force cursor-agent applies file edits; a path is here only when the CLI refused or failed that write.",
+      "Paths of file-tool write/edit/delete calls that did not report success (refused, failed, or a result this server does not read), each once. Without --force cursor-agent applies file edits: a path is here only when its write did not report success.",
     ),
   noise_lines: z.number().int().describe("stdout lines that were not stream-json events (counted, never dropped)"),
   noise_sample: z.array(z.string()).describe("The first few of those lines, verbatim (500 characters each at most)"),
@@ -133,8 +133,20 @@ export class RunObserver {
   }
 }
 
-/** The report of a run. Without a `result` event the run did not end as cursor-agent ends one: the last assistant
- * message (if any) is the answer, the status says so and `is_error` is true — the raw transcript is never the answer. */
+/** What ends a run's report: the result event's fields, or, without one, the observer's last assistant message as the
+ * answer, the status `no-result-event` and an error — the raw transcript is never the answer. */
+function outcomeOf(parsed: CursorResult | undefined, observer: RunObserver) {
+  if (parsed === undefined) {
+    return { result: observer.lastAssistantText ?? "", status: "no-result-event", is_error: true };
+  }
+  return {
+    result: parsed.result ?? observer.lastAssistantText ?? "",
+    status: parsed.subtype ?? "unknown",
+    is_error: parsed.is_error === true || parsed.subtype === "error",
+  };
+}
+
+/** The report of a run (`outcomeOf` decides its answer and status). */
 export function buildReport(
   parsed: CursorResult | undefined,
   stderr: string,
@@ -142,13 +154,12 @@ export function buildReport(
   observer: RunObserver,
   fallbackSessionId?: string,
 ): RunReport {
-  const ended = parsed !== undefined;
-  // without a result event: the last assistant message, else empty — the stdout sample is reported apart, never as the answer
+  const outcome = outcomeOf(parsed, observer);
   return {
-    result: parsed?.result ?? observer.lastAssistantText ?? "",
-    status: ended ? (parsed.subtype ?? "unknown") : "no-result-event",
+    result: outcome.result,
+    status: outcome.status,
     exit_code: exitCode,
-    is_error: !ended || parsed.is_error === true || parsed.subtype === "error",
+    is_error: outcome.is_error,
     session_id: parsed?.session_id ?? observer.initSessionId ?? fallbackSessionId ?? null,
     request_id: parsed?.request_id ?? null,
     model: observer.model,
@@ -163,28 +174,41 @@ export function buildReport(
   };
 }
 
-/** The report as a tool result: the answer first, a metadata line, the changed files, stderr; the same facts in
- * `structuredContent`. */
-export function toCallToolResult(report: RunReport): CallToolResult {
-  const lines: string[] = [report.result === "" ? "(no output)" : report.result];
+/** The metadata line's parts: which run, how it ended, what it did. */
+function metaOf(report: RunReport): string[] {
   const meta: string[] = [];
   if (report.session_id) meta.push(`Session: ${report.session_id}`);
   if (report.model) meta.push(`Model: ${report.model}`);
   if (report.duration_ms !== null) meta.push(`Duration: ${formatDuration(report.duration_ms)}`);
   if (report.status !== "success") meta.push(`Status: ${report.status}`);
   if (report.exit_code !== 0) meta.push(`Exit code: ${report.exit_code ?? "killed"}`);
-  if (report.tool_calls > 0) meta.push(`Tool calls: ${report.tool_calls}`);
-  if (report.tool_calls_rejected > 0) meta.push(`Rejected: ${report.tool_calls_rejected}`);
-  if (report.noise_lines > 0) meta.push(`Non-event stdout lines: ${report.noise_lines}`);
-  if (report.noise_lines > 0 && report.status === "no-result-event") {
-    lines.push("", "Non-event stdout (sample):", ...report.noise_sample.map((l) => `  ${l}`));
-  }
-  if (meta.length > 0) lines.push("", "---", meta.join(" | "));
-  if (report.files_changed.length > 0) lines.push("", "Files changed:", ...report.files_changed.map((f) => `  ${f}`));
-  if (report.files_proposed.length > 0) {
-    lines.push("", "Files not applied (refused or failed):", ...report.files_proposed.map((f) => `  ${f}`));
-  }
-  if (report.stderr !== null) lines.push("", `[stderr] ${report.stderr}`);
+  return [...meta, ...countsOf(report)];
+}
+
+function countsOf(report: RunReport): string[] {
+  const counts: string[] = [];
+  if (report.tool_calls > 0) counts.push(`Tool calls: ${report.tool_calls}`);
+  if (report.tool_calls_rejected > 0) counts.push(`Rejected: ${report.tool_calls_rejected}`);
+  if (report.noise_lines > 0) counts.push(`Non-event stdout lines: ${report.noise_lines}`);
+  return counts;
+}
+
+/** A titled list of lines, indented; nothing when the list is empty. */
+const listed = (title: string, items: readonly string[]): string[] =>
+  items.length === 0 ? [] : ["", title, ...items.map((item) => `  ${item}`)];
+
+/** The report as a tool result: the answer first, a metadata line, the changed files, stderr; the same facts in
+ * `structuredContent`. */
+export function toCallToolResult(report: RunReport): CallToolResult {
+  const meta = metaOf(report);
+  const lines = [
+    report.result === "" ? "(no output)" : report.result,
+    ...listed("Non-event stdout (sample):", report.status === "no-result-event" ? report.noise_sample : []),
+    ...(meta.length > 0 ? ["", "---", meta.join(" | ")] : []),
+    ...listed("Files changed:", report.files_changed),
+    ...listed("Files not reported as applied:", report.files_proposed),
+    ...(report.stderr !== null ? ["", `[stderr] ${report.stderr}`] : []),
+  ];
   return {
     content: [{ type: "text" as const, text: lines.join("\n") }],
     structuredContent: report,

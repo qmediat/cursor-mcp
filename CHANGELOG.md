@@ -23,7 +23,7 @@
   change files uses mode `ask` or `plan`. The `cursor_agent` description, `cursor_health`'s auto-approve line,
   SECURITY.md and the docs said it only proposed edits and applied none. A refused call is marked `(rejected)` in the
   progress and counted in the report (`Rejected: N`, `tool_calls_rejected`); "Files proposed, not applied" is "Files
-  not applied (refused or failed)".
+  not reported as applied" (refused, failed, or a result the server does not read).
 
 ### Changed
 
