@@ -9,7 +9,7 @@ git clone https://github.com/qmediat/cursor-mcp.git
 cd cursor-mcp
 npm install
 npm run build
-npm test       # builds, then runs the node:test suites in test/ (smoke, argv, stream, cancellation, Supports check)
+npm run test:golden   # builds, then runs the golden scenario: every tool through the server on recorded CLI output
 ```
 
 The project compiles with TypeScript 7 (the native compiler). Its npm package ships only `tsc` — no `tsserver` —
@@ -70,8 +70,12 @@ src/
 1. **One concern per PR** — don't mix features with refactoring
 2. **Build must pass** — `npm run build` with zero errors
 3. **Update CHANGELOG.md** if adding features or fixing bugs
-4. **Follow existing patterns** — look at ideogram-mcp for reference
-5. **No unnecessary dependencies** — justify any new runtime dep
+4. **Tests** — before a commit: `npm run lint`, `npm run typecheck`, `npm run test:golden`; CI runs the test files
+   your change reaches. A change of behaviour shows in `test/golden/expected.txt` (`GOLDEN_APPROVE=1 npm run
+   test:golden` rewrites it): name that diff and its reason in the PR. A fixed bug of consequence gets a recorded case;
+   no new test per behaviour — `docs/SYSTEMIC.md` §2
+5. **Follow existing patterns** — the exemplars in `docs/SYSTEMIC.md` §1
+6. **No unnecessary dependencies** — justify any new runtime dep
 
 ## Code Style
 
