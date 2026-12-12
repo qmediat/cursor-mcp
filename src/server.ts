@@ -37,7 +37,7 @@ export function createServer(): McpServer {
       description:
         "Execute a prompt using Cursor's AI agent with any model id the installed cursor-agent accepts (Composer, Claude, GPT, Gemini, Grok families on your plan; run cursor_models for ids). " +
         "Modes: 'agent' (tools, terminal, search), 'plan' (design-focused), 'ask' (read-only). " +
-        "In headless mode cursor-agent only PROPOSES file changes unless the server operator set CURSOR_ALLOW_YOLO=true (then --force applies them; CURSOR_SANDBOX=enabled confines them). " +
+        "Without --force cursor-agent applies file edits and refuses shell commands; the server operator's CURSOR_ALLOW_YOLO=true adds --force, which runs them too (CURSOR_SANDBOX=enabled confines them). A run that must not change files uses mode 'ask' or 'plan'. " +
         "The result lists the files changed and the model used; a client that sends a progress token gets a progress notification per tool call.",
       inputSchema: cursorAgentInputSchema,
       outputSchema: runReportSchema,

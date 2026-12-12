@@ -39,14 +39,30 @@ const STEPS = [
     "tools/call",
     {
       name: "cursor_agent",
-      arguments: { prompt: "fix-it", model: "composer-2.5", workspace: "/w" },
+      arguments: {
+        prompt: "Fix the bug in math.mjs: add(2, 3) must return 5. Answer in English.",
+        model: "composer-2.5",
+        workspace: "/private/tmp/golden-w",
+      },
       _meta: { progressToken: "p1" },
     },
   ],
   [
     "cursor_reply",
     "tools/call",
-    { name: "cursor_reply", arguments: { prompt: "follow-up", session_id: "s-1", model: "composer-2.5" } },
+    {
+      name: "cursor_reply",
+      arguments: {
+        prompt: "Which file did you change, and what does add(2, 3) return now? Answer in one sentence in English.",
+        session_id: "d40f6fa4-0021-44e1-8afd-e4fca411af77",
+        model: "composer-2.5",
+      },
+    },
+  ],
+  [
+    "cursor_agent, the stream cases of 1.2.0's P1 fixes (a rejected write, a write with success false, a later success)",
+    "tools/call",
+    { name: "cursor_agent", arguments: { prompt: "stream-cases", model: "composer-2.5", workspace: "/w" } },
   ],
   ["cursor_sessions", "tools/call", { name: "cursor_sessions", arguments: {} }],
   [
@@ -56,14 +72,16 @@ const STEPS = [
   ],
 ];
 
-/** The fake cursor-agent: logs its argv and replays the recording of its name — a run's prompt, a command's words
- * ("status --format json" → status-format-json) —, the Nth call of a name `<name>.<N>.*` when there is one; a missing
+/** The fake cursor-agent: logs its argv and replays the recording of its name — a run's prompt or a command's words,
+ * lower case, every run of other characters one dash ("status --format json" → status-format-json) —, the Nth call of
+ * a name `<name>.<N>.*` when there is one; a missing
  * recording is said and exits 99. */
 const fakeSource = (log) => `#!/usr/bin/env node
 const fs = require("node:fs");
 const args = process.argv.slice(2);
 fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify(args) + "\\n");
-const name = args.includes("-p") ? args.at(-1) : args.join("-").replace(/^-+/, "").replace(/-+/g, "-");
+const words = args.includes("-p") ? args.at(-1) : args.join(" ");
+const name = words.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const counter = ${JSON.stringify(log)} + "." + name;
 const n = Number(fs.existsSync(counter) ? fs.readFileSync(counter, "utf8") : 0) + 1;
 fs.writeFileSync(counter, String(n));

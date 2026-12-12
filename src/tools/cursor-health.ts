@@ -114,7 +114,10 @@ export async function handleCursorHealth(signal?: AbortSignal): Promise<CallTool
       "INFO",
       `Max concurrency: ${parseMaxConcurrency(process.env.CURSOR_MAX_CONCURRENCY)} (CURSOR_MAX_CONCURRENCY)`,
     ),
-    check("INFO", `Auto-approve mode: ${yolo ? "ENABLED (--force)" : "disabled (safe)"}`),
+    check(
+      "INFO",
+      `Auto-approve mode: ${yolo ? "ENABLED (--force: file edits and shell commands run)" : "disabled (file edits apply; shell commands are refused)"}`,
+    ),
   ];
   const healthy = checks.every((c) => c.level !== "FAIL");
   const lines = checks.map((c) => `[${c.level}] ${c.text}`).join("\n");

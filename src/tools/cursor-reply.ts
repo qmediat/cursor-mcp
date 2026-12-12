@@ -26,7 +26,7 @@ export const cursorReplyInputSchema = z.object({
 export type CursorReplyArgs = z.infer<typeof cursorReplyInputSchema>;
 
 /** The cursor-agent argv for a cursor_reply call: the same `--force` gate as cursor_agent, so a session that was
- * auto-approved keeps applying its edits on follow-ups (before 1.1.0 a reply only proposed them). */
+ * auto-approved keeps running its shell commands on follow-ups. */
 export function buildCursorReplyArgs(args: CursorReplyArgs, env: NodeJS.ProcessEnv = process.env): string[] {
   const cliArgs = [...headlessArgs(env), "--resume", args.session_id];
 

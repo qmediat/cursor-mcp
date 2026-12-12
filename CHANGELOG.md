@@ -13,6 +13,17 @@
   version check names its cause. Before, the Auth line was the first line of the text output — on the current CLI only cursor codes — and
   `[OK]` unless the text said "not logged in". `cursor_models` and `cursor_health` strip terminal codes through one
   helper.
+- `cursor_agent` and `cursor_reply` read the tool calls of cursor-agent 2026.12.10: its `tool_call` events carry the
+  call's metadata (`toolCallId`, `startedAtMs`, `completedAtMs`, `hookAdditionalContexts`) beside the tool, and every
+  such event failed the event's shape — a run's report had no `Tool calls` and no `Files changed`, and no progress line
+  named a tool, whatever the agent edited. The tool is the `…ToolCall` key (else the first object); the report and the
+  progress show each call and each file a write changed. A `system` event other than `init` is no longer read as one.
+- What a run without `CURSOR_ALLOW_YOLO` does is stated as the CLI does it: without `--force` cursor-agent in print
+  mode **applies file edits** and refuses shell commands (measured on 2026.04.17 and 2026.12.10); a run that must not
+  change files uses mode `ask` or `plan`. The `cursor_agent` description, `cursor_health`'s auto-approve line,
+  SECURITY.md and the docs said it only proposed edits and applied none. A refused call is marked `(rejected)` in the
+  progress and counted in the report (`Rejected: N`, `tool_calls_rejected`); "Files proposed, not applied" is "Files
+  not reported as applied" (refused, failed, or a result the server does not read).
 
 ### Changed
 

@@ -9,7 +9,7 @@ export function sandboxArgs(env: NodeJS.ProcessEnv = process.env): string[] {
   throw new Error(`CURSOR_SANDBOX must be "enabled" or "disabled", not ${JSON.stringify(mode)}`);
 }
 
-/** Non-interactive, the workspace trusted, stream-json output: what cursor_agent and cursor_reply have in common. Without `--force` cursor-agent only PROPOSES file changes in print mode (cursor.com/docs/cli/headless). */
+/** Non-interactive, the workspace trusted, stream-json output: what cursor_agent and cursor_reply have in common. Without `--force` cursor-agent applies file edits and refuses shell commands (measured on 2026.04.17 and 2026.12.10). */
 export function headlessArgs(env: NodeJS.ProcessEnv = process.env): string[] {
   const cliArgs = ["-p", "--output-format", "stream-json", "--trust", ...sandboxArgs(env)];
   // --force/--yolo: auto-approve all tool calls (file writes, terminal commands).
