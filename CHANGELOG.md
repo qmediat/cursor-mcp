@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.2.4] - 2026-12-24
+
 ### Fixed
 
 - `cursor_health` reads the login from the CLI's own verdict (`cursor-agent status --format json`): a login the server
@@ -36,6 +38,15 @@
   in their own file — and exits 2 when a tracked file cannot be read. Every address-shaped text — a last label of two
   or more letters — outside the allowed domains and their subdomains is reported, nothing is exempt by its shape, and
   an exact per-file allowlist in the script holds what a file must show. Nothing in the published package changes.
+
+### Dependencies
+
+- Runtime: `@modelcontextprotocol/sdk` 1.32.3 (was 1.32.1). The repository's lockfile takes `hono` 4.13.28
+  ([GHSA-fchq-xxfc-3c5m](https://github.com/advisories/GHSA-fchq-xxfc-3c5m), low: the AWS Lambda adapters, which this
+  server does not use); an install resolves `hono` through the SDK's own range.
+- Development: `@babel/core` and `@babel/eslint-parser` 8.1.8, `eslint` 10.17.0 (with `minimatch` 11.0.18), `jscpd`
+  5.4.4, `prettier` 3.10.3, `typescript` 7.1.2, `@types/node` 22.20.8; CI's `actions/setup-node` 7.2.0. `npm audit` on
+  the repository reports none.
 
 ## [1.2.3] - 2026-11-15
 
